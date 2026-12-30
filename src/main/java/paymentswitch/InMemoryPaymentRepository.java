@@ -4,14 +4,21 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** Temporary: everything here is lost on restart. Postgres replaces it later. */
+/** For fast tests only: everything here is lost on restart. */
 public class InMemoryPaymentRepository implements PaymentRepository {
 
     private final Map<String, Payment> payments = new ConcurrentHashMap<>();
 
     @Override
-    public void save(Payment payment) {
-        payments.put(payment.idempotencyKey(), payment);
+    public boolean saveNew(Payment payment) {
+        return payments.putIfAbsent(payment.idempotencyKey(), payment) == null;
+    }
+
+    @Override
+    public void updateStatus(Payment payment) {
+        if (payments.replace(payment.idempotencyKey(), payment) == null) {
+            throw new IllegalStateException("No payment with key " + payment.idempotencyKey());
+        }
     }
 
     @Override

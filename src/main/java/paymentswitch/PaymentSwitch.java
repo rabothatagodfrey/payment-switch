@@ -11,19 +11,17 @@ public class PaymentSwitch {
     }
 
     public Payment pay(String idempotencyKey, long amountCents) {
-        var existing = payments.findByKey(idempotencyKey);
-        if (existing.isPresent()) {
-            return existing.get();
+        Payment payment = Payment.received(idempotencyKey, amountCents);
+        boolean isNew = payments.saveNew(payment);
+        if (!isNew) {
+            return payments.findByKey(idempotencyKey).orElseThrow();
         }
 
-        Payment payment = Payment.received(idempotencyKey, amountCents);
-        payments.save(payment);
-
         payment = payment.moveTo(PaymentStatus.SENT);
-        payments.save(payment);
+        payments.updateStatus(payment);
 
         payment = payment.moveTo(askBank(payment));
-        payments.save(payment);
+        payments.updateStatus(payment);
         return payment;
     }
 

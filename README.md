@@ -2,7 +2,7 @@
 
 A small switch that sends payments to a bank and never loses track of one.
 
-Run the tests (needs JDK 25+ and Maven):
+Run the tests (needs JDK 21+, Maven and Docker running):
 
     mvn test
 
@@ -20,7 +20,7 @@ Run the tests (needs JDK 25+ and Maven):
 - [x] Save before send
 - [x] Same key charges once
 - [x] Timeout becomes UNKNOWN
-- [ ] Postgres instead of memory, with a unique key
+- [x] Postgres instead of memory, with a unique key
 - [ ] Recovery worker for stuck payments
 - [ ] Concurrent withdrawals never overdraw an account
 - [ ] Reconciliation against the bank's records
