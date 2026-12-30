@@ -1,0 +1,10 @@
+package paymentswitch;
+
+import java.util.Optional;
+
+public interface PaymentRepository {
+
+    void save(Payment payment);
+
+    Optional<Payment> findByKey(String idempotencyKey);
+}
